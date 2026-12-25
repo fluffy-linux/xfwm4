@@ -1088,8 +1088,6 @@ initSettings (ScreenInfo *screen_info)
     i = 0;
 
     screen_info->xfwm4_channel = xfconf_channel_new(CHANNEL_XFWM);
-    g_signal_connect (screen_info->xfwm4_channel, "property-changed",
-                      G_CALLBACK (cb_xfwm4_channel_property_changed), screen_info);
 
     keymap = myDisplayGetKeymap (display_info);
     g_signal_connect (keymap, "keys-changed",
@@ -1105,6 +1103,13 @@ initSettings (ScreenInfo *screen_info)
     {
         return FALSE;
     }
+
+    /* Not before: loadSettings() writes the defaults that the channel doesn't
+     * have, all of them at a user's first start, and for many of them the
+     * handler loads every setting and the theme again. */
+    g_signal_connect (screen_info->xfwm4_channel, "property-changed",
+                      G_CALLBACK (cb_xfwm4_channel_property_changed), screen_info);
+
     if (getHint (display_info, screen_info->xroot, NET_NUMBER_OF_DESKTOPS, &val))
     {
         workspaceSetCount (screen_info, (guint) MAX (val, 1));
